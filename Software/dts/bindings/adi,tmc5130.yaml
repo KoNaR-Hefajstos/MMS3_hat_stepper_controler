@@ -1,0 +1,7 @@
+# Minimal binding so the app can get a spi_dt_spec for the TMC5130.
+# The app talks to the chip itself (src/tmc5130.c); no Zephyr driver binds to this.
+description: Analog Devices / Trinamic TMC5130A stepper controller + driver (SPI)
+
+compatible: "adi,tmc5130"
+
+include: spi-device.yaml

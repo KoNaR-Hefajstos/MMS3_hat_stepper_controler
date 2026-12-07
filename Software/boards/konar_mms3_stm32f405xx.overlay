@@ -1,0 +1,53 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * MMS3 (STM32F405) + TMC5130A stepper HAT in slot 0.
+ *
+ * The HAT routes the Chainbus CS line (PA15 on the baseboard, = spi3 cs-gpios)
+ * through its bus switch straight to the TMC5130 nCS. The SPI bridge must drive
+ * that CS itself, so it gets the same pin in its own cs-gpios.
+ *
+ * Different slot: change hat@0 / reg = <0> to the slot number (0 = closest to the baseboard).
+ */
+chainbus_spi: &spi3 {};
+
+/ {
+    chainbus0: chainbus {
+        compatible = "konar,mms-chainbus";
+        status = "okay";
+
+        /* Slot select lines (same as mms_blink) */
+        cs-gpios = <&gpioc 9 GPIO_ACTIVE_LOW>,  /* Slot 0 */
+                   <&gpiob 5 GPIO_ACTIVE_LOW>,  /* Slot 1 */
+                   <&gpioa 7 GPIO_ACTIVE_LOW>,  /* Slot 2 */
+                   <&gpioa 6 GPIO_ACTIVE_LOW>,  /* Slot 3 */
+                   <&gpioa 5 GPIO_ACTIVE_LOW>,  /* Slot 4 */
+                   <&gpioc 6 GPIO_ACTIVE_LOW>,  /* Slot 5 */
+                   <&gpioc 7 GPIO_ACTIVE_LOW>,  /* Slot 6 */
+                   <&gpioc 8 GPIO_ACTIVE_LOW>;  /* Slot 7 */
+
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        hat_stepper: hat@0 {
+            compatible = "konar,mms-hat";
+            reg = <0>;
+            label = "TMC5130A stepper HAT";
+
+            stepper_spi: spi-bridge {
+                compatible = "konar,mms-hat-spi-bridge";
+                spi-bus = <&chainbus_spi>;
+                cs-gpios = <&gpioa 15 GPIO_ACTIVE_LOW>; /* Chainbus CS */
+                #address-cells = <1>;
+                #size-cells = <0>;
+
+                tmc5130: tmc5130@0 {
+                    compatible = "adi,tmc5130";
+                    reg = <0>;
+                    /* max 4 MHz with the internal clock; 1 MHz is plenty */
+                    spi-max-frequency = <DT_FREQ_M(1)>;
+                    status = "okay";
+                };
+            };
+        };
+    };
+};
